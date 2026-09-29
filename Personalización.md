@@ -1,0 +1,124 @@
+Todo lo que es tuyo vive **fuera del repo**, en `~/.config/dotfiles/`. Así podés
+actualizar el repo con `git pull` sin conflictos.
+
+## `user.conf`
+
+`~/.config/dotfiles/user.conf` (`KEY=VALUE`; plantilla en [`user.conf.example`](https://github.com/D4rkDr4gon/D4rkFiles/blob/main/user.conf.example)).
+Lo leen los scripts, zsh, Hyprland y Qtile. Todo es opcional: lo que falta se autodetecta.
+
+| Clave | Para qué | Por defecto |
+|---|---|---|
+| `USER_DISPLAY_NAME` | Nombre en el banner de zsh, la pantalla de bloqueo, SDDM y la bienvenida | Tu nombre (GECOS) o login |
+| `USER_TITLE` | Título/alias junto al nombre | vacío |
+| `BANNER_ART_FILE` | Arte del banner (por defecto el DARKDRAGON del proyecto, `assets/banner-art.txt`); `none` = solo tu nombre | — |
+| `TERMINAL`, `BROWSER`, `FILE_MANAGER`, `EDITOR_GUI` | Apps de los atajos | kitty, firefox, thunar, subl |
+| `KB_LAYOUT`, `KB_VARIANT` | Teclado de Hyprland/Qtile | `localectl` → `vconsole.conf` → `us` |
+| `DISPLAY_MANAGER` | Login manager a habilitar | `sddm` |
+| `DEFAULT_THEME` | Tema del instalador | `red-dark` |
+| `EXTRA_WALLPAPER_DIRS` | Carpetas extra de wallpapers (separadas por `:`) | — |
+| `VPN_PROFILE` | Conexión de NetworkManager para los alias `vpnup`/`vpndown` | — |
+| `VNC_RES`, `VNC_PORT` | Monitor virtual de `wayvnc-toggle` | `1920x1080`, `5900` |
+
+Después de cambiar algo: `theme <tema-actual>` (o `./install.sh --configure`) regenera los archivos.
+
+## Hyprland: monitores y atajos propios
+
+`hyprland.conf` carga al final `~/.config/dotfiles/hypr/*.conf`, así que lo tuyo pisa
+todo. El instalador crea `local.conf` (siempre debe haber al menos un `.conf`: Hyprland
+falla si el glob no encuentra nada).
+
+```ini
+# ~/.config/dotfiles/hypr/local.conf
+monitor=eDP-1,1920x1080@60,0x0,1
+monitor=DP-1,2560x1440@144,1920x0,1
+bind = SUPER, O, exec, obsidian
+env = WLR_NO_HARDWARE_CURSORS,1
+```
+
+`hyprctl monitors` lista los nombres de salida; `hyprmon` (paquete AUR) los configura gráficamente.
+
+**Qtile/X11:** los monitores se configuran con `xrandr` (o `arandr`); poné el comando en tu
+`~/.xprofile` o en `local.zsh`. Qtile y polybar detectan los monitores conectados solos.
+
+## zsh: aliases y funciones propias
+
+`~/.config/dotfiles/local.zsh` se carga al final de `.zshrc`. Ejemplo:
+
+```zsh
+alias proyectos="cd ~/work && lazygit"
+export PATH="$HOME/tools/bin:$PATH"
+```
+
+`DOTFILES_NO_BANNER=1` desactiva el banner de la terminal.
+
+## Wallpapers propios
+
+Copiá imágenes a `~/.local/share/backgrounds/` (o a una carpeta de `EXTRA_WALLPAPER_DIRS`).
+`Settings → BACKGROUNDS` (`Mod+Shift+Space`) las lista todas. Para que un **tema** use una:
+poné su nombre de archivo en `"wallpaper"` de `theme.json`.
+
+## VPN
+
+El módulo de VPN de waybar y su panel (`tools/vpn_tui.py`, `Super+K` no; se abre con click en el ícono) trabajan
+sobre **NetworkManager** y no traen ningún perfil. Para agregar el tuyo:
+
+1. Copiá el archivo de tu proveedor a `~/.config/dotfiles/vpn/` (`.conf` = WireGuard, `.ovpn` = OpenVPN).
+2. Abrí el panel → pestaña **2 Importar** → Enter sobre el archivo.
+3. En **1 Conexiones**: Enter conecta o desconecta, `d` elimina el perfil, `r` refresca.
+
+También sirve `nmcli connection import type wireguard file <archivo>`. Los perfiles que piden contraseña u OTP
+se conectan en la terminal (`nmcli --ask`). Los archivos de `~/.config/dotfiles/vpn/` nunca se versionan.
+
+## Webapps
+
+Sitios web como apps de escritorio (ventana propia, sin pestañas, con ícono en el launcher)
+sobre **firefoxpwa** (`sudo pacman -S firefoxpwa`).
+
+**Settings → 󰖟 WEBAPPS** abre un gestor en la terminal (`scripts/webapp-manager.sh`):
+
+- `+ Nueva webapp`: pegá la URL (`drive.proton.me` alcanza) y confirmá el nombre. Detecta el
+  manifest del sitio; si no es PWA arma uno mínimo con el favicon, así sirve para cualquier web.
+- Sobre una app: `enter` la abre, `ctrl-d` la borra, `ctrl-r` la reinstala.
+
+La lista vive en `~/.config/dotfiles/webapps.conf` (una por línea:
+`nombre|manifest|página inicial|ícono`, manifest vacío = sitio sin PWA). El gestor la crea
+a partir de [`webapps.conf.example`](https://github.com/D4rkDr4gon/D4rkFiles/blob/main/webapps.conf.example) la primera vez; sin ese archivo
+`scripts/webapps.sh` usa el ejemplo (solo YouTube). `scripts/webapps.sh [nombre]` instala lo
+que falte de la lista, así que en otra máquina alcanza con copiar tu `webapps.conf` y correrlo.
+
+## Modos de escritorio
+
+Un modo ubica un conjunto de apps en workspaces fijos según lo que vayas a hacer (ej:
+TRABAJO con el chat en el 2 y el navegador en el 5; JUGAR con Steam en el 1). No viene
+ninguno de fábrica: los creás vos.
+
+**Settings → 󰕮 MODES** (o `Mod + Shift + M`) muestra tus modos para aplicar uno y, al
+final, **Gestionar modos...**, que abre un gestor en la terminal (`scripts/mode-manager.sh`):
+
+- `+ Nuevo modo`: nombre e ícono (Nerd Font).
+- Sobre un modo: `enter` edita sus apps, `ctrl-a` lo aplica, `ctrl-r` lo renombra, `ctrl-d` lo borra.
+- Dentro de un modo, `+ Agregar app` lista las **ventanas abiertas**: elegís una y toma su
+  clase exacta y el comando de su `.desktop` (las terminales se identifican por título).
+  También se puede cargar a mano. Sobre una app: `enter` cambia el workspace, `ctrl-e` el
+  comando, `ctrl-n` el nombre, `ctrl-d` la quita.
+
+Al aplicar un modo (`scripts/mode-switch.sh <modo>`), cada app que ya está abierta se mueve
+a su workspace y las que no, se abren ahí sin sacarte del workspace actual. Las que no
+forman parte del modo no se tocan (no cierra nada). Termina en el workspace 1.
+
+Los modos viven en `~/.config/dotfiles/modes.conf`, fuera del repo (formato en
+[`modes.conf.example`](https://github.com/D4rkDr4gon/D4rkFiles/blob/main/modes.conf.example)); el último aplicado queda en
+`~/.local/state/dotfiles/desktop-mode`. Requiere Hyprland.
+
+## Cambiar la config de una app
+
+Editá el archivo del repo (`config/<app>/...`); el symlink hace que el cambio aplique al
+instante. Si el archivo tiene versión `.tpl`, **editá el `.tpl`** (el otro se regenera al
+cambiar de tema y perdería tus cambios). Ver [themes.md](Temas#plantillas).
+
+## Integrar tus propias herramientas
+
+El repo no incluye nada específico de trabajo ni de tus servicios. Para tus scripts, alias
+o widgets, usá `local.zsh`, `hypr/*.conf` y tu propio repo/carpeta; el motor de temas
+expone los colores en `~/.local/state/dotfiles/current_theme.json` para que tus scripts
+combinen con el tema activo.
