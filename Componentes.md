@@ -9,16 +9,22 @@ Qué hace cada pieza y dónde está su config. Todo vive en `config/<app>/` y se
   reglas de ventana, atajos). No tiene valores de máquina.
 - `env.conf` *(generado)* — `$terminal`, `$browser`, `$fileManager`, `$editor`, teclado, y
   `WLR_NO_HARDWARE_CURSORS` si se detecta NVIDIA o una VM.
-- `theme.conf` *(generado)* — color de borde, `rounding`, blur y opacidad por app.
+- `theme.conf` *(generado)* — borde (color sólido o gradiente, grosor), gaps, `rounding`, opacidad inactiva,
+  dim, blur (incluido el ajuste fino), sombra, preset de animaciones (`config/hypr/animations/<preset>.conf`)
+  y opacidad por app. Se carga antes que `hyprland.conf`, que por eso no define esas claves.
+- `hypridle.conf`, `hyprsunset.conf` *(generados por Settings → Power / Displays, en `.gitignore`)*.
 - `~/.config/dotfiles/hypr/*.conf` — **tus** overrides, cargados al final.
 - `config/hypr/scripts/start-hyprland.sh` — wrapper de arranque (limpia `DISPLAY`, activa la sesión de
   logind, guarda logs en `~/.local/state/hyprland/`). Lo usa la sesión "Hyprland (dotfiles)".
 - `config/hypr/scripts/start-hyprpaper.sh` — arranca hyprpaper con el wallpaper del tema activo.
 - `config/hypr/scripts/move-and-focus-workspace.sh`, `move-window-to-workspace.sh` — `Super+N` trae el
   workspace N al monitor actual (mismo comportamiento que Qtile).
+- `config/hypr/scripts/workspace-cycle.sh` — `Ctrl+Tab` / rueda sobre waybar: siguiente/anterior dando la
+  vuelta en los workspaces habilitados (`# count: N` de `~/.config/dotfiles/hypr/workspaces.conf`, 9 si no está).
+- `config/hypr/scripts/hypr-workspaces.py` — indicador de waybar; muestra los N habilitados.
 
 Autostart: waybar, dunst, swayosd, historial de portapapeles (cliphist), hyprpaper, hyprshell,
-la unidad `hyprland-session-init`, y (si están instalados) fprint-osd y KDE Connect.
+la unidad `hyprland-session-init`, los widgets de escritorio y (si están instalados) fprint-osd y KDE Connect.
 
 ## Qtile (X11)
 
@@ -29,7 +35,7 @@ Barra: polybar; compositor: picom.
 
 ## waybar y polybar
 
-- **waybar** (`config/waybar/`, Wayland): logo → Settings, workspaces, reloj, brillo,
+- **waybar** (`config/waybar/`, Wayland): logo → Settings ([settings.md](Settings)), workspaces, reloj, brillo,
   **Agentes IA**, audio (cliamp), **No molestar**, red (impala), **VPN**, bluetooth (bluetui), batería. Los paneles se abren como
   **popups flotantes** con `config/waybar/scripts/float-tui-launch.sh` (abre / enfoca / cierra).
   `config.jsonc` no lleva batería ni interfaz fijas: waybar autodetecta.
@@ -41,7 +47,7 @@ Barra: polybar; compositor: picom.
   - **No molestar** (`custom/dnd`, al lado del audio): `󰂛` activado (color `@alert`), `󰂚` desactivado.
     Click hace toggle (`dnd-menu.sh --toggle`), click derecho abre el menú. Lee la regla `dnd_global` de dunst
     (`config/waybar/scripts/dnd-status.sh`) y se refresca al instante con `pkill -RTMIN+9 waybar`.
-  - **VPN** (`custom/vpn`): estado de tus perfiles de NetworkManager; click abre `tools/vpn_tui.py`. **Viene vacío**:
+  - **VPN** (`custom/vpn`): estado de tus perfiles de NetworkManager (y de Tailscale si está conectado); click abre `tools/vpn_tui.py`. **Viene vacío**:
     no trae ningún perfil ni proveedor (ver [customization.md](Personalización#vpn)). Sin perfiles muestra "Sin
     perfiles VPN configurados".
 - **polybar** (`config/polybar/`, X11): módulos en `modules/*.ini`. `launch.sh` autodetecta
@@ -53,17 +59,18 @@ Barra: polybar; compositor: picom.
 
 | Script | Función |
 |---|---|
-| `settings-menu.sh` | Menú principal: THEMES, WORKSPACES, APPS, SEARCH, BACKGROUNDS, NOTIFICATIONS, SHORTCUTS, DISPLAYS, UPDATE |
 | `action-menu.sh` | Bloquear, suspender, reiniciar, apagar, salir |
-| `clipboard-menu.sh` | Historial de portapapeles (cliphist); `Supr` borra una entrada |
 | `emoji.sh` | Selector de emojis (`Mod+E`): busca por nombre y copia al portapapeles |
-| `dnd-menu.sh` | No molestar (global, por tiempo y por app) |
+| `dnd-menu.sh` | No molestar (global, por tiempo y por app); subcomandos `--status`/`--on`/`--off`/`--timer`/`--app-toggle`/`--app-add` para Settings |
 | `notification-center.sh`, `update-menu.sh`, `workspace-switcher.sh`, `web-search.sh` | Historial de notificaciones, updates, workspaces, búsqueda |
 | `spotlight-launch.sh`, `spotlight-fallback.sh` | Buscador combinado (apps + comandos + calculadora + web) |
 
 `Super+Space` abre rofi (`drun`) en ambas sesiones. **walker** (`config/walker/`, solo
-Wayland) usa el backend `elephant` y se abre desde Settings → APPS; queda fuera del atajo
-principal por una condición de carrera conocida entre walker y elephant.
+Wayland) usa el backend `elephant` y queda instalado como alternativa (comando `walker`); queda
+fuera del atajo principal por una condición de carrera conocida entre walker y elephant.
+
+Settings y el historial del portapapeles (`Mod+V`) ya no son menús de rofi: son TUIs
+(`tools/settings/settings_tui.py`, `tools/clipboard_tui.py`), ver [settings.md](Settings).
 
 ## Notificaciones y OSDs
 
@@ -78,6 +85,36 @@ principal por una condición de carrera conocida entre walker y elephant.
 - **swayosd** — OSD de volumen y brillo (Wayland). No relee su CSS en caliente: el motor de
   temas reinicia el servidor.
 - **fprint-osd** — OSD de huella para `sudo`/lock vía `fprintd`. Solo arranca si `fprintd` está instalado.
+- **Widgets de escritorio** (`config/desktop-widgets/`, solo Hyprland) — cuando el workspace activo de un
+  monitor no tiene ventanas aparecen: reloj y fecha, lo que suena (MPRIS con `playerctl`, portada y botones, con
+  el logo y nombre de la app real: webapp de firefoxpwa, Spotify aunque se publique como chromium, o el sitio
+  de la pestaña —YouTube, SoundCloud…—),
+  clima ([Open-Meteo](https://open-meteo.com), sin API key, cache de 30 min), sistema (CPU, RAM, disco,
+  batería), uso de los agentes IA (lo que escribe la statusline de Claude Code y
+  `config/waybar/scripts/opencode-context.sh`, según `~/.config/dotfiles/agents.conf`), estado (updates
+  pendientes del cache de Settings → Update —no sale a la red—, VPNs conectadas, pendientes) y una lista de
+  pendientes (escribir + Enter, click tacha, click derecho borra). Opcionales, apagados por defecto:
+  **Agenda** (próximos días desde `.ics` —URLs o archivos en `agenda_ics`, cache de 30 min— o desde los
+  calendarios del plugin Full Calendar de un vault de Obsidian, con `agenda_source=obsidian`; parser propio sin
+  dependencias en `config/desktop-widgets/agenda.py`: RRULE, zonas horarias —también las de Windows de Outlook—,
+  excepciones), **Pomodoro** (foco/pausas con notificación, opcionalmente No molestar de dunst durante el foco),
+  **Phone** (KDE Connect por D-Bus: batería, señal, notificaciones del teléfono, botón para hacerlo sonar) y
+  **Network** (SSID y señal, IP, gráfico de tráfico; IP pública opcional vía api.ipify.org).
+  - `desktop-widgets.py`: daemon GTK3 + `gtk-layer-shell`, una capa `BOTTOM` por monitor (namespace
+    `desktop-widgets`, con `blur on`/`ignore_alpha` por `layerrule`). Escucha el socket2 de Hyprland y consulta
+    `j/monitors`/`j/workspaces` por el socket (sin lanzar `hyprctl`); muestra la capa del monitor cuyo
+    workspace activo tiene 0 ventanas y no tiene un especial abierto. Oculto no hace polling. La capa cubre el
+    monitor menos waybar, pero solo las tarjetas reciben clicks (región de input). El teclado lo toma solo al
+    hacer click en el campo del todo y lo suelta al irse el foco a una ventana u otro monitor, o con `Esc`.
+  - **Ubicación por widget**: cada uno va en una de 9 zonas (`top-left`, `top`, `top-right`, `left`,
+    `center`, `right`, `bottom-left`, `bottom`, `bottom-right`); los que comparten zona se apilan según
+    `order`. En las zonas del centro van en filas de a 3; en costados y esquinas, en columna (partida en dos si
+    no entra en el alto). Presets: dashboard, columna izquierda/derecha y repartido en las esquinas.
+  - `dwlib.py`: lógica sin GTK. Config en `~/.config/dotfiles/desktop-widgets.conf` (la escribe Settings →
+    Desktop widgets; sin ese archivo: todo prendido al centro y el clima sin ciudad), todo y caches en
+    `~/.local/state/dotfiles/desktop-widgets/`. Para probar: `DESKTOP_WIDGETS_CONF` / `DESKTOP_WIDGETS_STATE`.
+  - Estilo: `config/desktop-widgets/style.css.tpl` (rampa `chip_*`, `radius`, `font_ui_or_mono`,
+    `font_mono`). Config, estilo y todo se releen en caliente; si se toca el `.py`, reiniciar el daemon.
 
 ## Pantalla de bloqueo y login
 
@@ -128,7 +165,8 @@ bluetui no tiene tema propio: usa la paleta ANSI de kitty.
 ## Herramientas y servicios
 
 - **`tools/shortcuts_tui.py`** — cheatsheet (`Super+K`) con los atajos de Hyprland, kitty,
-  herdr, Qtile y los defaults de LazyVim; permite reasignar combinaciones.
+  herdr, Qtile y los defaults de LazyVim; permite reasignar combinaciones. Panel **Buscar**
+  (`/`), **Apps** con la cantidad de atajos y la tabla de la app elegida (`tab` cambia).
 - **wayvnc** — usar una tablet como monitor secundario: `scripts/wayland/wayvnc-toggle.sh`
   (`init`, `on`, `off`, `status`; aliases `vnc-on`/`vnc-off`).
 - **Unidades systemd de usuario** (`system/systemd-user/`): `battery-watch.{service,timer}`

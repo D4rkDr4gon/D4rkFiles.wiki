@@ -8,7 +8,7 @@ Lo leen los scripts, zsh, Hyprland y Qtile. Todo es opcional: lo que falta se au
 
 | Clave | Para qué | Por defecto |
 |---|---|---|
-| `USER_DISPLAY_NAME` | Nombre en el banner de zsh, la pantalla de bloqueo, SDDM y la bienvenida | Tu nombre (GECOS) o login |
+| `USER_DISPLAY_NAME` | Nombre en el banner de zsh, la pantalla de bloqueo, SDDM, la bienvenida y Settings | Tu nombre (GECOS) o login |
 | `USER_TITLE` | Título/alias junto al nombre | vacío |
 | `BANNER_ART_FILE` | Arte del banner (por defecto el DARKDRAGON del proyecto, `assets/banner-art.txt`); `none` = solo tu nombre | — |
 | `TERMINAL`, `BROWSER`, `FILE_MANAGER`, `EDITOR_GUI` | Apps de los atajos | kitty, firefox, thunar, subl |
@@ -16,6 +16,7 @@ Lo leen los scripts, zsh, Hyprland y Qtile. Todo es opcional: lo que falta se au
 | `DISPLAY_MANAGER` | Login manager a habilitar | `sddm` |
 | `DEFAULT_THEME` | Tema del instalador | `red-dark` |
 | `EXTRA_WALLPAPER_DIRS` | Carpetas extra de wallpapers (separadas por `:`) | — |
+| `EXTRA_REPO_DIRS` | Carpetas extra donde Settings → System busca clones de git (separadas por `:`; `~` siempre) | — |
 | `VPN_PROFILE` | Conexión de NetworkManager para los alias `vpnup`/`vpndown` | — |
 | `VNC_RES`, `VNC_PORT` | Monitor virtual de `wayvnc-toggle` | `1920x1080`, `5900` |
 
@@ -36,6 +37,12 @@ env = WLR_NO_HARDWARE_CURSORS,1
 ```
 
 `hyprctl monitors` lista los nombres de salida; `hyprmon` (paquete AUR) los configura gráficamente.
+
+[Settings](Settings) también escribe en esa carpeta, nunca en el repo: `settings.conf`
+(input y cursor, como líneas planas `input:sensitivity = 0.2`), `autostart.conf` (tus apps de
+inicio) y `workspaces.conf` (cuántos workspaces habilitar: `unbind` de los que sobran y la línea
+`# count: N` que leen waybar, Ctrl+Tab y rofi). Se pueden editar a mano; como Hyprland incluye los archivos en orden alfabético, lo que
+pongas en `local.conf` queda por debajo de `settings.conf`.
 
 **Qtile/X11:** los monitores se configuran con `xrandr` (o `arandr`); poné el comando en tu
 `~/.xprofile` o en `local.zsh`. Qtile y polybar detectan los monitores conectados solos.
@@ -60,25 +67,39 @@ poné su nombre de archivo en `"wallpaper"` de `theme.json`.
 ## VPN
 
 El módulo de VPN de waybar y su panel (`tools/vpn_tui.py`, `Super+K` no; se abre con click en el ícono) trabajan
-sobre **NetworkManager** y no traen ningún perfil. Para agregar el tuyo:
+sobre **NetworkManager** y no traen ningún perfil. Tiene tres paneles, uno por tipo; usás el que te sirva y
+los demás quedan vacíos:
 
-1. Copiá el archivo de tu proveedor a `~/.config/dotfiles/vpn/` (`.conf` = WireGuard, `.ovpn` = OpenVPN).
-2. Abrí el panel → pestaña **2 Importar** → Enter sobre el archivo.
-3. En **1 Conexiones**: Enter conecta o desconecta, `d` elimina el perfil, `r` refresca.
+| Panel | Qué agrupa | `n` |
+|---|---|---|
+| **NetworkManager** | Otras VPN de NM: OpenConnect, L2TP, vpnc, strongSwan, PPTP… (columna Type = plugin) | Abre `nm-connection-editor` para crearla |
+| **WireGuard** | `.conf` de cualquier proveedor (formato wg-quick) | Importa un `.conf` |
+| **OpenVPN** | `.ovpn` (paquete `networkmanager-openvpn`) | Importa un `.ovpn` |
 
-También sirve `nmcli connection import type wireguard file <archivo>`. Los perfiles que piden contraseña u OTP
-se conectan en la terminal (`nmcli --ask`). Los archivos de `~/.config/dotfiles/vpn/` nunca se versionan.
+1. Importá con `n` desde cualquier ruta, o copiá el archivo a `~/.config/dotfiles/vpn/`: ahí aparece en su panel
+   como *not imported* y `enter` lo importa.
+2. `enter` conecta o desconecta, `d` elimina el perfil de NetworkManager (no el archivo), `r` refresca.
+
+OpenVPN con `auth-user-pass` pide usuario y contraseña: el usuario queda en la conexión y la contraseña se pasa con
+un archivo temporal que se borra al instante (NetworkManager no la guarda); los perfiles solo de certificados
+conectan directo. Los de NetworkManager se conectan en la terminal (`nmcli --ask`) porque suelen pedir contraseña
+u OTP. También sirve `nmcli connection import type wireguard file <archivo>`. Los archivos de
+`~/.config/dotfiles/vpn/` nunca se versionan.
+
+Ninguna VPN arranca sola: lo importado queda con `autoconnect=no` (NetworkManager lo trae en `yes` y levantaría
+varias a la vez al iniciar) y al abrir el panel se apaga el autoconnect de las VPN importadas por fuera.
 
 ## Webapps
 
 Sitios web como apps de escritorio (ventana propia, sin pestañas, con ícono en el launcher)
 sobre **firefoxpwa** (`sudo pacman -S firefoxpwa`).
 
-**Settings → 󰖟 WEBAPPS** abre un gestor en la terminal (`scripts/webapp-manager.sh`):
+**Settings → 󰖟 WEBAPPS** abre un gestor en la terminal (`tools/webapps_tui.py`):
 
-- `+ Nueva webapp`: pegá la URL (`drive.proton.me` alcanza) y confirmá el nombre. Detecta el
+- `n`: pegá la URL (`drive.proton.me` alcanza) y confirmá el nombre. Detecta el
   manifest del sitio; si no es PWA arma uno mínimo con el favicon, así sirve para cualquier web.
-- Sobre una app: `enter` la abre, `ctrl-d` la borra, `ctrl-r` la reinstala.
+- Sobre una app: `enter` la abre, `d` la borra, `r` la reinstala. El panel **Detalle** muestra
+  página, manifest y si está en tu lista.
 
 La lista vive en `~/.config/dotfiles/webapps.conf` (una por línea:
 `nombre|manifest|página inicial|ícono`, manifest vacío = sitio sin PWA). El gestor la crea
@@ -93,14 +114,15 @@ TRABAJO con el chat en el 2 y el navegador en el 5; JUGAR con Steam en el 1). No
 ninguno de fábrica: los creás vos.
 
 **Settings → 󰕮 MODES** (o `Mod + Shift + M`) muestra tus modos para aplicar uno y, al
-final, **Gestionar modos...**, que abre un gestor en la terminal (`scripts/mode-manager.sh`):
+final, **Gestionar modos...**, que abre un gestor en la terminal (`tools/modes_tui.py`) con
+dos paneles: **Modos** arriba y las **Apps** del modo seleccionado abajo (`tab` cambia):
 
-- `+ Nuevo modo`: nombre e ícono (Nerd Font).
-- Sobre un modo: `enter` edita sus apps, `ctrl-a` lo aplica, `ctrl-r` lo renombra, `ctrl-d` lo borra.
-- Dentro de un modo, `+ Agregar app` lista las **ventanas abiertas**: elegís una y toma su
-  clase exacta y el comando de su `.desktop` (las terminales se identifican por título).
-  También se puede cargar a mano. Sobre una app: `enter` cambia el workspace, `ctrl-e` el
-  comando, `ctrl-n` el nombre, `ctrl-d` la quita.
+- Panel Modos: `enter` aplica el modo, `n` nuevo (nombre e ícono Nerd Font), `r` renombra,
+  `d` borra.
+- `a` lista las **ventanas abiertas**: elegís una y toma su clase exacta y el comando de su
+  `.desktop` (las terminales se identifican por título). La primera fila, **Cargar a mano**,
+  abre el formulario vacío.
+- Panel Apps: `enter`/`e` edita nombre, comando, match y workspace; `d` la quita.
 
 Al aplicar un modo (`scripts/mode-switch.sh <modo>`), cada app que ya está abierta se mueve
 a su workspace y las que no, se abren ahí sin sacarte del workspace actual. Las que no
@@ -109,6 +131,12 @@ forman parte del modo no se tocan (no cierra nada). Termina en el workspace 1.
 Los modos viven en `~/.config/dotfiles/modes.conf`, fuera del repo (formato en
 [`modes.conf.example`](https://github.com/D4rkDr4gon/D4rkFiles/blob/main/modes.conf.example)); el último aplicado queda en
 `~/.local/state/dotfiles/desktop-mode`. Requiere Hyprland.
+
+## Teclas de las TUIs
+
+`~/.config/dotfiles/keymap.json` guarda las teclas de Settings y de las TUIs que reasignaste en
+Settings → Shortcuts → Settings (`{"FirewallView.add": "n"}`; solo lo que cambiaste). Borrarlo
+vuelve todo a los defaults.
 
 ## Cambiar la config de una app
 

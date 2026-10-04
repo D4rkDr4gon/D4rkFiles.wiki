@@ -9,13 +9,13 @@ todos los atajos (y permite reasignar su combinación).
 | `Super+Return` | Terminal (`TERMINAL`) |
 | `Super+Shift+Return` | herdr (multiplexor de terminal) en kitty |
 | `Super+Space` | Buscador (rofi: `drun` en Hyprland, `combi` con comandos, calculadora y web en Qtile) |
-| `Super+Shift+Space` | Menú Settings (temas, workspaces, fondos, notificaciones, monitores, updates) |
+| `Super+Shift+Space` | Settings: TUI con todas las opciones del entorno ([settings.md](Settings)) |
 | `Super+B` | Navegador (`BROWSER`) |
 | `Super+F` | Gestor de archivos (`FILE_MANAGER`) |
 | `Super+S` | Editor (`EDITOR_GUI`) |
 | `Super+K` | Cheatsheet de atajos |
 | `Super+Shift+M` | Hyprland: modos de escritorio ([customization.md](Personalización#modos-de-escritorio)) |
-| `Super+V` | Historial del portapapeles (Hyprland: cliphist + rofi · Qtile: CopyQ) |
+| `Super+V` | Historial del portapapeles (Hyprland: cliphist + `tools/clipboard_tui.py` · Qtile: CopyQ) |
 | `Super+L` | Menú de acciones: bloquear, suspender, reiniciar, apagar, salir |
 | `Print` / `Super+Shift+S` | Captura de pantalla (región; Wayland: guarda y copia) |
 | `Super+Ctrl+R` | Recargar barra (y la config del WM) |
@@ -40,13 +40,14 @@ todos los atajos (y permite reasignar su combinación).
 
 ## Workspaces
 
-Hyprland tiene atajos para los workspaces 1–9; Qtile, para sus 6 grupos.
+Hyprland tiene atajos para los workspaces 1–9 (la cantidad, de 1 a 10, se cambia en Settings →
+Workspaces); Qtile, para sus 6 grupos.
 
 | Atajo | Acción |
 |---|---|
-| `Super+1…9` | Ir al workspace (lo trae al monitor actual, como Qtile) |
-| `Super+Shift+1…9` | Mover la ventana al workspace |
-| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Hyprland: workspace siguiente / anterior · Qtile: foco abajo / arriba en el layout |
+| `Super+1…N` | Ir al workspace (lo trae al monitor actual, como Qtile); el 10 es `Super+0` |
+| `Super+Shift+1…N` | Mover la ventana al workspace |
+| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Hyprland: workspace siguiente / anterior (da la vuelta en 1..N) · Qtile: foco abajo / arriba en el layout |
 | `Super+-` | Hyprland: ir a un workspace vacío |
 | gesto de 3 dedos ←→ | Hyprland: cambiar de workspace |
 
@@ -88,3 +89,9 @@ mascota (mostrar/ajustes) · `Shift+r`/`Shift+q` cuotas de agentes (refrescar/aj
 
 Editá `config/hypr/hyprland.conf` o `config/qtile/modules/keys.py`, o agregá los tuyos en
 `~/.config/dotfiles/hypr/*.conf` (ver [customization.md](Personalización)).
+
+## Teclas de Settings y las TUIs
+
+Las teclas dentro de Settings y de las TUIs (VPN, Modes, Webapps…) se reasignan en
+Settings → Shortcuts → Settings y se guardan en `~/.config/dotfiles/keymap.json`. Detalle en
+[settings.md](Settings#teclas-reasignables).
