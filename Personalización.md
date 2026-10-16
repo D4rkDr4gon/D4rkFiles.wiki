@@ -16,7 +16,7 @@ Lo leen los scripts, zsh, Hyprland y Qtile. Todo es opcional: lo que falta se au
 | `DISPLAY_MANAGER` | Login manager a habilitar | `sddm` |
 | `DEFAULT_THEME` | Tema del instalador | `red-dark` |
 | `EXTRA_WALLPAPER_DIRS` | Carpetas extra de wallpapers (separadas por `:`) | — |
-| `EXTRA_REPO_DIRS` | Carpetas extra donde Settings → System busca clones de git (separadas por `:`; `~` siempre) | — |
+| `EXTRA_REPO_DIRS` | Carpetas extra donde Settings → Repositories busca clones de git (separadas por `:`; `~` siempre) | — |
 | `VPN_PROFILE` | Conexión de NetworkManager para los alias `vpnup`/`vpndown` | — |
 | `VNC_RES`, `VNC_PORT` | Monitor virtual de `wayvnc-toggle` | `1920x1080`, `5900` |
 | `EXPENSES_CURRENCY` | Moneda principal del [gestor de gastos](#gestor-de-gastos) | la del locale (`LC_MONETARY`) o `USD` |
@@ -131,8 +131,9 @@ a su workspace y las que no, se abren ahí sin sacarte del workspace actual. Las
 forman parte del modo no se tocan (no cierra nada). Termina en el workspace 1.
 
 Los modos viven en `~/.config/dotfiles/modes.conf`, fuera del repo (formato en
-[`modes.conf.example`](https://github.com/D4rkDr4gon/D4rkFiles/blob/main/modes.conf.example)); el último aplicado queda en
-`~/.local/state/dotfiles/desktop-mode`. Requiere Hyprland.
+[`modes.conf.example`](https://github.com/D4rkDr4gon/D4rkFiles/blob/main/modes.conf.example)); el modo activo queda en
+`$XDG_RUNTIME_DIR/desktop-mode`, así que tras un reinicio **no hay ninguno activo**. "Sin modo" (primera entrada del menú,
+`mode-switch.sh --none`, la fila *No mode* del gestor o `x`) lo desactiva sin tocar ninguna ventana. Requiere Hyprland.
 
 ## Gestor de gastos
 
