@@ -83,7 +83,8 @@ Settings y el historial del portapapeles (`Mod+V`) ya no son menús de rofi: son
   si no, por nombre de app con el log de `config/dunst/scripts/notif-record.sh` (regla `[notif_jump_record]`).
   Solo sirve con notificaciones que traen acción (navegadores, Discord, Telegram...); un `notify-send` pelado solo se cierra.
 - **swayosd** — OSD de volumen y brillo (Wayland). No relee su CSS en caliente: el motor de
-  temas reinicia el servidor.
+  temas reinicia el servidor. El OSD de Caps/Num lock es opcional: lo da `swayosd-libinput-backend` (servicio de
+  sistema), que se prende desde Settings → Input → *Caps/Num lock OSD* (pide `sudo`).
 - **fprint-osd** — OSD de huella para `sudo`/lock vía `fprintd`. Solo arranca si `fprintd` está instalado.
 - **Widgets de escritorio** (`config/desktop-widgets/`, solo Hyprland) — cuando el workspace activo de un
   monitor no tiene ventanas aparecen: reloj y fecha, lo que suena (MPRIS con `playerctl`, portada y botones, con
@@ -99,7 +100,9 @@ Settings y el historial del portapapeles (`Mod+V`) ya no son menús de rofi: son
   dependencias en `config/desktop-widgets/agenda.py`: RRULE, zonas horarias —también las de Windows de Outlook—,
   excepciones), **Pomodoro** (foco/pausas con notificación, opcionalmente No molestar de dunst durante el foco),
   **Phone** (KDE Connect por D-Bus: batería, señal, notificaciones del teléfono, botón para hacerlo sonar) y
-  **Network** (SSID y señal, IP, gráfico de tráfico; IP pública opcional vía api.ipify.org).
+  **Network** (SSID y señal, IP, gráfico de tráfico; IP pública opcional vía api.ipify.org) y **Money**
+  (balance general del [gestor de gastos](Personalización#gestor-de-gastos): patrimonio, mes, presupuesto y
+  tarjetas, leyendo su base en solo lectura; botón para abrir la TUI).
   - `desktop-widgets.py`: daemon GTK3 + `gtk-layer-shell`, una capa `BOTTOM` por monitor (namespace
     `desktop-widgets`, con `blur on`/`ignore_alpha` por `layerrule`). Escucha el socket2 de Hyprland y consulta
     `j/monitors`/`j/workspaces` por el socket (sin lanzar `hyprctl`); muestra la capa del monitor cuyo
