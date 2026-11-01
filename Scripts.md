@@ -34,6 +34,7 @@
 | `tools/backup_tui.py` | Backup en Proton Drive: Settings → Backup ([customization.md](Personalización#backup-en-proton-drive)) |
 | `tools/clipboard_tui.py` | Historial del portapapeles (`Super+V`) con búsqueda y preview de imágenes |
 | `tools/expenses_tui.py` | Gestor de gastos (`Super+G`) y la sección Settings → Finances; base en `tools/expenses_db.py`, cotizaciones en `tools/expenses_rates.py`, import de Money Manager en `tools/expenses_import.py` ([customization.md](Personalización#gestor-de-gastos)) |
+| `tools/spotify_tui.py` | Reproductor de Spotify (`Super+Y`) y la sección Settings → Spotify; backend sin Textual en `tools/spotify_api.py` (`--autostart` lo corre el exec-once de Hyprland) ([customization.md](Personalización#spotify)) |
 | `tools/agents_tui.py` | Panel "AI Agents" de waybar y de Settings; proveedores visibles en `~/.config/dotfiles/agents.conf` ([components.md](Componentes)) |
 | `scripts/wallpaper-set.sh` | Aplica un wallpaper sin cambiar de tema (Settings → Backgrounds) |
 
