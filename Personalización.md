@@ -168,6 +168,20 @@ categorías de gasto e ingreso con presupuesto mensual (y uno distinto por mes),
 **gastos fijos** que se generan solos al llegar la fecha, y el resumen de cada tarjeta (cerrado, ciclo en curso,
 cuotas que vienen y deuda; `s` lo carga como lo muestra el banco y `p` registra el pago).
 
+**Cierres dinámicos** (`d` en Cards): la fecha real de cierre (y de vencimiento) que trae un resumen. Reemplaza al
+cierre por día fijo más cercano (±15 días) solo en ese resumen; los demás siguen con el día de siempre, y un cierre
+sin vencimiento usa la distancia cierre→vencimiento del último que la tenga. Ciclos, resumen a pagar, vencimientos,
+el widget Money y la proyección de resúmenes futuros salen de `Database.card_schedule`; sin cierres cargados da lo
+mismo que el día fijo. Con vencimiento `-` se borra ese cierre.
+
+En el modo de sesión GUI (Quickshell), `Super+G` abre una app de finanzas propia (`config/quickshell/Finance.qml`,
+datos por vista desde `tools/gui/sections/expenses.py`): barra lateral con patrimonio, activos/deuda y cuentas (clic
+en una cuenta filtra sus movimientos; clic en el monto abre *Set balance*: el saldo real de hoy, la diferencia queda
+como ajuste) y ocho vistas (`1`-`8`; `←`/`→` o `h`/`l` cambian de mes, `n` gasto nuevo): **Overview**,
+**Transactions**, **Budgets** (con la línea de ritmo del mes), **Cards** (resúmenes cerrados, el abierto y 6 que
+vienen; cierres dinámicos), **Installments**, **Scheduled**, **Reports** y **Manage** (la sección Finances). Los
+formularios y validaciones son los de la TUI.
+
 | Página | Qué muestra |
 |---|---|
 | `1` Overview | Mes en curso (`h`/`l` cambia de mes): patrimonio, cuentas, presupuesto por categoría y movimientos |
@@ -293,6 +307,30 @@ agent_off=un-agente        # agente desactivado
   `~/.codex/config.toml`). Lo que el proveedor no permite apagar (skills sincronizadas de claude.ai, sueltas) se
   ve como `● fixed`; Antigravity no tiene mecanismo.
 - CLI sin Textual: `python3 tools/agent_skills.py status|apply|list|agents|dir`.
+
+La sección tiene páginas: `tab` o `1`-`5` cambian entre **Usage**, **Skills**, **Agents**, **MCPs** y **LSPs**
+(backend `tools/agent_tools.py`, sin Textual; CLI `agent_tools.py mcp|lsp|health`). Cada cosa se apaga con el
+mecanismo de su proveedor:
+
+| Qué | Se lee de | Cómo se apaga / prende |
+|---|---|---|
+| MCP de Claude Code (user) | `~/.claude.json` → `mcpServers` | Claude no tiene un "disabled" global: apagar guarda la config en `~/.local/state/dotfiles/agent-tools.json` (0600: puede tener tokens) y corre `claude mcp remove -s user`; prender, `claude mcp add-json -s user` |
+| MCP de un plugin | `.mcp.json` / `plugin.json` del plugin | el plugin entero (`enabledPlugins`) |
+| MCP local de un proyecto, conector de claude.ai | `~/.claude.json` | solo lectura |
+| MCP de opencode | `opencode.json` → `mcp` (+ los del `opencode.jsonc` generado, solo lectura) | `"enabled"` en `opencode.json`, editado sin perder comentarios. El `.jsonc` se genera desde `config/opencode/opencode.jsonc.tpl`: un MCP definido ahí se cambia en la plantilla |
+| LSP de Claude Code | plugins del marketplace con `lspServers` (`*-lsp`) | instalar (`claude plugin install -s user`, con confirmación) y después `enabledPlugins`; avisa si falta el binario del servidor (ej. `pyright-langserver`) |
+| LSP de opencode | integrados (sacados del binario, cacheados por versión) + `lsp` de la config | `lsp.<id>.disabled = true` en `opencode.json` |
+
+En **MCPs**, `enter` prende/apaga, `a` agrega (nombre, URL remota o comando local, en Claude Code y/o opencode, header
+opcional como `Authorization: Bearer {env:TOKEN}`), `d` saca y `h` revisa la salud con `claude mcp list` y `opencode mcp
+list`. Eso **levanta los servidores locales**, así que es solo a mano y queda cacheada. Un MCP de opencode con `type`
+inválido (opencode solo acepta `local` o `remote`) se marca con ⚠: opencode lo ignora. `A`/`N` prenden/apagan todos; en
+LSPs nunca instalan nada. Los cambios valen para las sesiones nuevas. Para probar sobre copias: `CLAUDE_JSON`,
+`CLAUDE_BIN`, `OPENCODE_DIR`, `OPENCODE_BIN`, `AGENT_TOOLS_STATE`, `AGENTS_CACHE`.
+
+Ejemplo de MCP remoto, gratis y sin autenticación: la documentación oficial de Microsoft
+(`https://learn.microsoft.com/api/mcp`, Learn, Azure, Entra ID, Windows…), que se agrega con `a` o con
+`claude mcp add --transport http --scope user microsoft-learn https://learn.microsoft.com/api/mcp`.
 
 ## Teclas de las TUIs
 
