@@ -14,10 +14,13 @@
 | `scripts/welcome.sh` | Notificación de bienvenida con tu nombre |
 | `scripts/install-netguard.sh` | Instala [netguard](Zonas-de-red) (opcional) en su versión fijada: `git` + `makepkg`; `--setup` lo configura |
 | `scripts/proton-backup.sh` | Backup incremental en Proton Drive: Settings → Backup ([customization.md](Personalización#backup-en-proton-drive)) |
+| `scripts/restic-backup.sh` | Backup con restic a tu propio repositorio: Settings → Backup → Restic ([restic-backup.md](Backup-con-restic)) |
+| `scripts/install-lab-ip-guard.sh` | Instala el dispatcher de NetworkManager `system/networkmanager/lab-ip-guard` (evita que un DHCP ajeno te dé una IP de tu red propia; [netguard.md](Zonas-de-red#ip-fuera-del-rango-de-tu-red-propia-lab-ip-guard)) |
 | `scripts/webapps.sh` | Webapps con firefoxpwa ([customization.md](Personalización#webapps)) |
 | `scripts/mode-switch.sh` | Aplica un modo de escritorio; sin argumentos, menú con `scripts/dmenu.sh` ([customization.md](Personalización#modos-de-escritorio)) |
 | `scripts/dmenu.sh` | Menú genérico para scripts: opciones por stdin, la elegida por stdout, en la TUI del lanzador (`-p`, `--placeholder`, `--no-custom`, `--index`) |
 | `scripts/dnd.sh` | No molestar de dunst (drop-in `dunstrc.d/50-dnd.conf`); sin argumentos abre Settings → Notifications |
+| `scripts/ntfy-notify.sh` | Comando del cliente de ntfy por cada mensaje: `notify-send -a ntfy` con urgencia según la prioridad ([ntfy.md](Notificaciones-push)) |
 | `scripts/setup-sddm-theme.sh` | Instala el tema de login de SDDM |
 | `scripts/wayland/wayvnc-toggle.sh` | Monitor virtual por VNC |
 | `scripts/bluetooth-status.sh` | Ícono de estado de bluetooth (waybar) |
@@ -33,7 +36,9 @@
 | `tools/settings/settings_tui.py` | Settings (`Super+Shift+Space`, logo de la barra), con sus secciones en `tools/settings/sections/` ([settings.md](Settings)) |
 | `tools/modes_tui.py` | Gestor de modos: Settings → Modes ([customization.md](Personalización#modos-de-escritorio)) |
 | `tools/webapps_tui.py` | Gestor de webapps: Settings → Webapps ([customization.md](Personalización#webapps)) |
-| `tools/backup_tui.py` | Backup en Proton Drive: Settings → Backup ([customization.md](Personalización#backup-en-proton-drive)) |
+| `tools/backup_tui.py` | Consola de Backup con pestañas (Proton Drive y Restic): Settings → Backup ([customization.md](Personalización#backup-en-proton-drive), [restic-backup.md](Backup-con-restic)) |
+| `tools/ntfy_conf.py` | Backend del panel ntfy de Settings → Notifications (TUI y GUI): genera `~/.config/ntfy/client.yml` desde `~/.config/dotfiles/ntfy.json` ([ntfy.md](Notificaciones-push)) |
+| `tools/restic_pane.py`, `tools/restic_lib.py` | Pestaña Restic de la consola de Backup y su lógica compartida con la GUI ([restic-backup.md](Backup-con-restic)) |
 | `tools/clipboard_tui.py` | Historial del portapapeles (`Super+V`) con búsqueda y preview de imágenes |
 | `tools/expenses_tui.py` | Gestor de gastos (`Super+G`) y la sección Settings → Finances; base en `tools/expenses_db.py`, cotizaciones en `tools/expenses_rates.py`, import de Money Manager en `tools/expenses_import.py` ([customization.md](Personalización#gestor-de-gastos)) |
 | `tools/spotify_tui.py` | Reproductor de Spotify (`Super+Y`) y la sección Settings → Spotify; backend sin Textual en `tools/spotify_api.py` (`--autostart` lo corre el exec-once de Hyprland) ([customization.md](Personalización#spotify)) |

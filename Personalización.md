@@ -18,7 +18,7 @@ Lo leen los scripts, zsh y Hyprland. Todo es opcional: lo que falta se autodetec
 | `EXTRA_WALLPAPER_DIRS` | Carpetas extra de wallpapers (separadas por `:`) | — |
 | `EXTRA_REPO_DIRS` | Carpetas extra donde Settings → Repositories busca clones de git (separadas por `:`; `~` siempre) | — |
 | `VPN_PROFILE` | Conexión de NetworkManager para los alias `vpnup`/`vpndown` | — |
-| `VNC_RES`, `VNC_PORT` | Monitor virtual de `wayvnc-toggle` | `1920x1080`, `5900` |
+| `VNC_RES`, `VNC_POS`, `VNC_PORT` | Monitor virtual de `wayvnc-toggle` (resolución, posición, puerto) | `1920x1080`, `auto-right`, `5900` |
 | `EXPENSES_CURRENCY` | Moneda principal del [gestor de gastos](#gestor-de-gastos) | la del locale (`LC_MONETARY`) o `USD` |
 | `EXPENSES_RATES` | Monedas que el gestor de gastos cotiza de internet (separadas por `,`) | `USD,EUR` |
 
@@ -266,20 +266,35 @@ agregan con `a` en la TUI. Por defecto no hay ninguna.
   modificado** a un stage y lo sube con `-d merge -f create-new-revision` (un archivo modificado queda como nueva revisión). Lo
   que borraste en local va a la **papelera** de Proton (30 días). Las exclusiones se aplican en el stage (el CLI no las tiene);
   un patrón con `/` es relativo a la raíz de la carpeta, si no se compara contra el nombre (`.git`). Los symlinks no se suben.
-- **Segundo plano**: corre con `setsid`, sigue aunque cierres la TUI y avisa con `notify-send`. Hay un lock: una subida a la vez.
+- **Segundo plano**: corre con `setsid`, sigue aunque cierres la TUI y avisa con `notify-send`. Hay un lock: una transferencia (subida o descarga) a la vez.
 - **Avance**: el CLI solo dibuja su barra con una terminal, así que corre bajo `script` y un parser en `gawk` calcula bytes,
   velocidad y tiempo restante.
-- **Estado**: `~/.local/state/dotfiles/proton-backup/` (manifiestos, avance, logs). `PROTON_BACKUP_CONF` / `PROTON_BACKUP_STATE`
+- **Estado**: `~/.local/state/dotfiles/proton-backup/` (manifiestos, avance, logs, descargas pendientes en `pull/` y papelera local en `trash/`). `PROTON_BACKUP_CONF` / `PROTON_BACKUP_STATE`
   apuntan a otras rutas.
+- **Descarga (Proton → local)**: el espejo inverso de la subida, **solo manual** y de a una carpeta; deja la local igual a la de
+  Proton Drive. Va en dos pasos para ver qué cambia antes de tocar nada:
+  1. `D` baja la carpeta remota entera (no es incremental) a `pull/<id>` y arma un plan (`<id>.plan`: nuevos, distintos y
+     locales que no están en Proton). La carpeta queda en *ready to apply* con esos números. Una descarga con algún archivo
+     fallido, o de una carpeta remota vacía, se descarta (lo que faltara se tomaría como "sobra en local").
+  2. `D` otra vez aplica (con confirmación; si la carpeta es el propio repo de dotfiles avisa que cambia el sistema en vivo). El
+     plan se recalcula por si lo local cambió. Nuevos y distintos se reemplazan con `mv` (inode nuevo: un script en ejecución no
+     se rompe) y conservan los permisos locales; lo pisado y lo que sobra va a la **papelera local**
+     `trash/<id>/<fecha>/` (no se vacía sola); las **exclusiones** no se tocan. Al terminar reescribe el manifiesto, así que
+     el próximo upload no vuelve a subir lo bajado. Aplicar no se puede cancelar a mitad.
+
+  `x` con una descarga pendiente la descarta; subir esa carpeta también (quedaría vieja).
 
 | Tecla (en la TUI) | Acción |
 |---|---|
 | `enter` / `u` | Sube la carpeta seleccionada / todas |
-| `x` | Cancela la subida en curso (lo ya subido queda) |
+| `x` | Cancela la subida o descarga en curso (lo ya subido queda, lo bajado se descarta); sin nada en curso, descarta la descarga pendiente |
+| `D` | Descarga la carpeta desde Proton; con la descarga lista, la aplica (confirmación) |
 | `a` / `e` / `d` | Agrega / edita / deja de respaldar una carpeta (no borra nada en Proton) |
 | `l` / `L` | Log de la última subida / `proton-drive auth login` |
 
-Desde la terminal: `scripts/proton-backup.sh start|run [id...]|cancel|running`.
+Desde la terminal: `scripts/proton-backup.sh start|run [id...]|cancel|running|download <id>|apply <id>|discard <id>`.
+
+La pestaña **Restic** de la misma consola (`2`) respalda a tu propio repositorio restic (rest-server, SFTP, S3 o disco local); guía en [restic-backup.md](Backup-con-restic).
 
 ## Skills y agentes de IA
 
@@ -331,6 +346,14 @@ LSPs nunca instalan nada. Los cambios valen para las sesiones nuevas. Para proba
 Ejemplo de MCP remoto, gratis y sin autenticación: la documentación oficial de Microsoft
 (`https://learn.microsoft.com/api/mcp`, Learn, Azure, Entra ID, Windows…), que se agrega con `a` o con
 `claude mcp add --transport http --scope user microsoft-learn https://learn.microsoft.com/api/mcp`.
+
+## Notificaciones push (ntfy)
+
+Si tenés un servidor [ntfy](https://ntfy.sh) (propio o `ntfy.sh`), Settings → Notifications → panel **ntfy**
+configura el cliente: servidor y token, topics, prioridad mínima por topic y cómo se traduce la prioridad a la
+urgencia de dunst. Tu config queda en `~/.config/dotfiles/ntfy.json` (sin secretos; ejemplo en
+[`ntfy.json.example`](https://github.com/D4rkDr4gon/D4rkFiles/blob/main/ntfy.json.example)) y el token solo en `~/.config/ntfy/client.yml` (600). Guía completa en
+[ntfy.md](Notificaciones-push).
 
 ## Teclas de las TUIs
 

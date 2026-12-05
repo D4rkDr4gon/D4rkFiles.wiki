@@ -8,7 +8,7 @@
 ├── manifest/links.tsv      Qué se enlaza dónde (lo usan install.sh y el doctor)
 ├── config/                 Configs de cada app → ~/.config/<app>
 ├── home/zsh/               zshrc + módulos → ~/.zshrc
-├── system/                 Lo que requiere root o systemd: sddm/, sessions/, systemd-user/
+├── system/                 Lo que requiere root o systemd: sddm/, sessions/, systemd-user/, networkmanager/
 ├── scripts/                Herramientas (theme-switch, doctor, update, lock-screen…)
 │   ├── lib/                env.sh (entorno) y theme.sh (motor de temas)
 │   └── wayland/            wayvnc-toggle, notif-jump (click del medio en notificaciones)
@@ -20,6 +20,7 @@
 ├── user.conf.example       Plantilla de tu configuración por usuario
 ├── modes.conf.example      Ejemplo de modos de escritorio
 ├── webapps.conf.example    Ejemplo de webapps
+├── ntfy.json.example       Ejemplo de la config del cliente de ntfy (notificaciones push)
 └── .github/workflows/      CI
 ```
 
